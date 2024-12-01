@@ -32,6 +32,8 @@ pInt := NewPoint(3, 4)       // Creates a Point with integer coordinates (3, 4)
 pFloat := NewPoint(3.1, 4.2) // Creates a Point with float64 coordinates (3.1, 4.2)
 ```
 
+---
+
 ### `NewPointFromImagePoint`
 
 ```go
@@ -55,6 +57,8 @@ imgPoint := image.Pt(1, 2)
 p := geom2d.NewPointFromImagePoint(imgPoint) // result is a Point with coordinates (1, 2)
 ```
 
+---
+
 ## Accessors
 
 ### `X`
@@ -76,6 +80,8 @@ p := geom2d.NewPoint(3, 4)
 x := p.X() // x is 3
 ```
 
+---
+
 ### `Y`
 
 ```go
@@ -95,6 +101,8 @@ p := geom2d.NewPoint(3, 4)
 y := p.Y() // y is 4
 ```
 
+---
+
 ### `String`
 
 ```go
@@ -113,6 +121,8 @@ func (p Point[T]) String() string
 p := NewPoint(3, 4)
 str := p.String() // str is "Point[(3, 4)]"
 ```
+
+---
 
 ## Transformation
 
@@ -140,6 +150,8 @@ p2 := NewPoint(1, 2)
 result := p1.Add(p2) // result is a Point with coordinates (4, 6)
 ```
 
+---
+
 ### `Div`
 
 ```go
@@ -162,6 +174,8 @@ func (p Point[T]) Div(k T) Point[float64]
 p := geom2d.NewPoint(10, 20)
 scaledPoint := p.Div(2) // scaledPoint is a Point[float64] with coordinates (5.0, 10.0)
 ```
+
+---
 
 ### `Reflect`
 
@@ -189,6 +203,8 @@ customLine := geom2d.NewLineSegment(geom2d.NewPoint(0, 0), geom2d.NewPoint(1, 1)
 reflected := p.Reflect(geom2d.ReflectAcrossCustomLine, customLine) // Reflect across customLine: (4, 3)
 ```
 
+---
+
 ### `Rotate`
 
 ```go
@@ -214,6 +230,8 @@ origin := geom2d.NewPoint[float64](1.0, 1.0)
 rotated := p.Rotate(origin, math.Pi/2) // Rotates p 90 degrees around origin: (-2, 3)
 ```
 
+---
+
 ### `Scale`
 
 ```go
@@ -236,6 +254,8 @@ func (p Point[T]) Scale(k T) Point[T]
 p := geom2d.NewPoint(3, 4)
 scaledPoint := p.Scale(2) // scaledPoint is a Point with coordinates (6, 8)
 ```
+
+---
 
 ### `ScaleFrom`
 
@@ -262,6 +282,8 @@ ref := geom2d.NewPoint(1, 1)
 scaled := p.ScaleFrom(ref, 2) // scaled is now (5, 7), relative to ref.
 ```
 
+---
+
 ### `Sub`
 
 ```go
@@ -286,6 +308,8 @@ q := geom2d.NewPoint(3, 2)
 vector := p.Sub(q) // vector is a Point with coordinates (2, 5), representing the vector from q to p
 ```
 
+---
+
 ## Type Conversion
 
 ### `AsFloat`
@@ -309,6 +333,8 @@ p := NewPoint(3, 4)
 floatPoint := p.AsFloat() // floatPoint is a Point[float64] with coordinates (3.0, 4.0)
 ```
 
+---
+
 ### `AsInt`
 
 ```go
@@ -328,6 +354,8 @@ p := NewPoint(3.7, 4.9)
 intPoint := p.AsInt() // intPoint is a Point[int] with coordinates (3, 4)
 ```
 
+---
+
 ### `AsIntRounded`
 
 ```go
@@ -346,6 +374,8 @@ func (p Point[T]) AsIntRounded() Point[int]
 p := NewPoint(3.7, 4.2)
 roundedPoint := p.AsIntRounded() // roundedPoint is a Point[int] with coordinates (4, 4)
 ```
+
+---
 
 ## Relationships to Other Types
 
@@ -377,6 +407,8 @@ q := NewPoint(3, 4)
 cross := p.CrossProduct(q) // cross = -2
 ```
 
+---
+
 ### `DistanceToLineSegment`
 
 ```go
@@ -398,6 +430,8 @@ The function first computes the projection of `p` onto the `LineSegment` defined
 	p := geom2d.NewPoint(5, 0)
 	d := p.DistanceToLineSegment(l) // d = 3.5355339059327378
 ```
+
+---
 
 ### `DistanceToPoint`
 
@@ -423,6 +457,8 @@ q := NewPoint(6, 8)
 d := p.DistanceToPoint(q) // d = 5
 ```
 
+---
+
 ### `DistanceSquaredToPoint`
 
 ```go
@@ -446,6 +482,8 @@ p := geom2d.NewPoint(3, 4)
 q := geom2d.NewPoint(6, 8)
 dSq := p.DistanceSquaredToPoint(q) // dSq = 25
 ```
+
+---
 
 ### `DotProduct`
 
@@ -471,6 +509,8 @@ func (p Point[T]) DotProduct(q Point[T]) T
 	dot := p.DotProduct(q)  // dot = 11
 ```
 
+---
+
 ### `Eq`
 
 ```go
@@ -494,6 +534,8 @@ p := geom2d.NewPoint(3, 4)
 q := geom2d.NewPoint(3, 4)
 isEqual := p.Eq(q) // isEqual is true because p and q have the same coordinates
 ```
+
+---
 
 ### `IsOnLineSegment`
 
@@ -520,6 +562,8 @@ p := NewPoint[float64](1, 1)
 segment := NewLineSegment(NewPoint[float64](0, 0), NewPoint[float64](2, 2))
 onSegment := p.IsOnLineSegment(segment)  // true as p lies on segment
 ```
+
+---
 
 ### `ProjectOntoLineSegment`
 
@@ -604,6 +648,8 @@ fmt.Println(convexHull)
 
 Note, the points inside the convex hull are **NOT** included in the output slice, as can be seen from the textual output.
 
+---
+
 ### `EnsureClockwise`
 
 ```go
@@ -651,6 +697,8 @@ geom2d.EnsureClockwise(points)
 ```text
 [Point[(0, 4)] Point[(4, 4)] Point[(4, 0)] Point[(0, 0)]]
 ```
+
+---
 
 ### `EnsureCounterClockwise`
 
@@ -700,6 +748,8 @@ fmt.Println(points)
 ```text
 [Point[(4, 0)] Point[(4, 4)] Point[(0, 4)] Point[(0, 0)]]
 ```
+
+---
 
 ### `Orientation`
 
@@ -756,6 +806,8 @@ func main() {
 }
 ```
 
+---
+
 ### `RelativeAngle`
 
 ```go
@@ -785,6 +837,8 @@ A := NewPoint(1, 0)
 B := NewPoint(0, 1)
 radians := RelativeAngle(A, End) // radians is π/2 (90 degrees) for a right angle
 ```
+
+---
 
 ### `RelativeCosineOfAngle`
 
@@ -851,6 +905,8 @@ By using the cosine of the angle, you can determine not just the relative angle 
    In geometry, understanding the relative cosine helps in:
     - Classifying angles (acute, obtuse, or right) without explicitly calculating them.
     - Performing dot product-based calculations indirectly, as cos(θ) is derived from the dot product normalized by the vectors' magnitudes.
+
+---
 
 ### `SignedArea2X`
 
