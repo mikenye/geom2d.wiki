@@ -21,14 +21,14 @@ The `LineSegment` type includes a variety of methods and utilities to simplify w
 func NewLineSegment[T SignedNumber](start, end Point[T]) LineSegment[T]
 ```
 
-`NewLineSegment` creates a new line segment from two endpoints, `start` and `end`.
+`NewLineSegment` creates a new line segment from a `start` [`Point`](Point.md) and an `end` [`Point`](Point.md).
 
 This constructor function initializes a `LineSegment` with the specified starting and ending points. The generic type parameter `T` must satisfy the `SignedNumber` constraint, allowing various numeric types (such as `int` or `float64`) to be used for the segment’s coordinates.
 
 #### Parameters
 
- - `start`: `Point[T]` - The starting `Point` of the line segment.
- - `end`: `Point[T]` - The ending `Point` of the line segment.
+ - `start`: `Point[T]` - The starting [`Point`](Point.md) of the line segment.
+ - `end`: `Point[T]` - The ending [`Point`](Point.md) of the line segment.
 
 #### Returns
 
@@ -54,9 +54,9 @@ fmt.Println(segment)
 func (AB LineSegment[T]) End() Point[T]
 ```
 
-`End` returns the ending `Point` of the `LineSegment`.
+`End` returns the ending [`Point`](Point.md) of the `LineSegment`.
 
-This function provides access to the ending `Point` of the `LineSegment` `AB`, typically representing the endpoint of the segment.
+This function provides access to the ending [`Point`](Point.md) of the `LineSegment` `AB`, typically representing the endpoint of the segment.
 
 ---
 
@@ -80,11 +80,11 @@ func (AB LineSegment[T]) Midpoint() Point[float64]
 
 `Midpoint` calculates the midpoint of the line segment.
 
-This function finds the midpoint by averaging the `x` and `y` coordinates of the start and end points. The result is returned as a `Point[float64]`, regardless of the segment’s original coordinate type, ensuring precision.
+This function finds the midpoint by averaging the `x` and `y` coordinates of the start and end points. The result is returned as a [`Point[float64]`](Point.md), regardless of the segment’s original coordinate type, ensuring precision.
 
 #### Returns
 
- - `Point[float64]`: The midpoint of the line segment as a point with floating-point coordinates.
+ - [`Point[float64]`](Point.md): The midpoint of the line segment as a point with floating-point coordinates.
 
 ---
 
@@ -207,7 +207,7 @@ func (AB LineSegment[T]) Rotate(pivot Point[T], radians float64) LineSegment[flo
 
 #### Parameters
 
-- `pivot`: `Point[T]` - The point around which to rotate the line segment.
+- `pivot`: [`Point[T]`](Point.md) - The point around which to rotate the line segment.
  - `radians`: `float64` - The rotation angle in radians.
 
 #### Returns
@@ -244,7 +244,7 @@ func (AB LineSegment[T]) AsFloat() LineSegment[float64]
 
 `AsFloat` converts the line segment to a `LineSegment[float64]` type.
 
-This function converts both endpoints of the line segment `AB` to `Point[float64]` values, creating a new line segment with floating-point coordinates. It is useful for precise calculations where floating-point accuracy is needed.
+This function converts both endpoints of the line segment `AB` to [`Point[float64]`](Point.md) values, creating a new line segment with floating-point coordinates. It is useful for precise calculations where floating-point accuracy is needed.
 
 #### Returns
 
@@ -260,7 +260,7 @@ func (AB LineSegment[T]) AsInt() LineSegment[int]
 
 `AsInt` converts the line segment to a `LineSegment[int]` type.
 
-This function converts both endpoints of the line segment `AB` to `Point[int]` by truncating any decimal places. It is useful for converting a floating-point line segment to integer coordinates without rounding.
+This function converts both endpoints of the line segment `AB` to [`Point[int]`](Point.md) by truncating any decimal places. It is useful for converting a floating-point line segment to integer coordinates without rounding.
 
 #### Returns
 
@@ -276,7 +276,7 @@ func (AB LineSegment[T]) AsIntRounded() LineSegment[int]
 
 `AsIntRounded` converts the line segment to a `LineSegment[int]` type with rounded coordinates.
 
-This function converts both endpoints of the line segment `AB` to `Point[int]` by rounding each coordinate to the nearest integer. It is useful when you need to approximate the segment’s position with integer coordinates while minimizing the rounding error.
+This function converts both endpoints of the line segment `AB` to [`Point[int]`](Point.md) by rounding each coordinate to the nearest integer. It is useful when you need to approximate the segment’s position with integer coordinates while minimizing the rounding error.
 
 #### Returns
 
@@ -316,13 +316,13 @@ result := segment1.AddLineSegment(segment2) // `result` will be a new segment fr
 
 ### `AddVector`
 
-`AddVector` translates the `LineSegment` by adding a given vector (as a `Point`) to both the start and end points.
+`AddVector` translates the `LineSegment` by adding a given vector (as a [`Point`](Point.md)) to both the start and end points.
 
 This method moves the line segment by the specified vector, effectively shifting both endpoints by the vector’s coordinates. It’s useful for translating the entire segment in a given direction.
 
 #### Parameters
 
- - `v`: `Point[T]` - The vector to add to both endpoints of the segment.
+ - `v`: [`Point[T]`](Point.md) - The vector to add to both endpoints of the segment.
 
 #### Returns
 
@@ -377,11 +377,11 @@ distance := segmentAB.DistanceToLineSegment(segmentCD) // `distance` ≈ 1.41421
 func (AB LineSegment[T]) DistanceToPoint(p Point[T]) float64
 ```
 
-`DistanceToPoint` calculates the orthogonal distance from the specified Point `p` to the LineSegment `AB`. This distance is determined by projecting the `Point` `p` onto the `LineSegment` and measuring the distance from `p` to the projected `Point`.
+`DistanceToPoint` calculates the orthogonal distance from the specified Point `p` to the LineSegment `AB`. This distance is determined by projecting the [`Point`](Point.md) `p` onto the `LineSegment` and measuring the distance from `p` to the projected [`Point`](Point.md).
 
 Returns the distance as a `float64`.
 
-The function first computes the projection of `p` onto the line segment defined by the endpoints of `l`. It then converts the original point `p` to a `Point[float64]` to ensure accurate distance calculation, as the DistanceToPoint function operates on float64 points.
+The function first computes the projection of `p` onto the line segment defined by the endpoints of `l`. It then converts the original point `p` to a [`Point[float64]`](Point.md) to ensure accurate distance calculation, as the DistanceToPoint function operates on float64 points.
 
 ---
 
@@ -391,7 +391,7 @@ The function first computes the projection of `p` onto the line segment defined 
 func (AB LineSegment[T]) Eq(CD LineSegment[T]) bool
 ```
 
-`Eq` checks if two LineSegments are equal by comparing their start and end `Points`.
+`Eq` checks if two LineSegments are equal by comparing their start and end [`Points`](Point.md).
 
 This method returns true if both the `start` and `end` points of the current line segment (`AB`) are equal to the corresponding `start` and `end` points of the `CD` line segment.
 
@@ -451,7 +451,7 @@ func (AB LineSegment[T]) IntersectionPoint(CD LineSegment[T]) (Point[float64], b
 
 `IntersectionPoint` calculates the intersection point between two line segments, if one exists.
 
-This method checks if the `LineSegment` `AB` and LineSegment `CD` intersect within their boundaries and, if so, calculates and returns the intersection point. If the segments do not intersect or are parallel, it returns a zero-value `Point` and `false`.
+This method checks if the `LineSegment` `AB` and LineSegment `CD` intersect within their boundaries and, if so, calculates and returns the intersection point. If the segments do not intersect or are parallel, it returns a zero-value [`Point`](Point.md) and `false`.
 
 It uses the parametric form of the line segments to solve for intersection parameters `t` and `u`. If `t` and `u` are both in the range of 0 to 1, the intersection point lies within the bounds of both segments.
 
@@ -461,7 +461,7 @@ It uses the parametric form of the line segments to solve for intersection param
 
 #### Returns
 
- - `Point[T]`: The intersection point.
+ - [`Point[T]`](Point.md): The intersection point.
  - `bool`:
    - If `true`, the first element is the intersection point.
    - If `false`, there is no intersection within the segments’ bounds or the segments are parallel.
@@ -639,7 +639,7 @@ This function moves the line segment by the inverse of the vector, effectively s
 
 #### Parameters
 
- - `v`: `Point[T]` - The vector to subtract from both endpoints of the segment.
+ - `v`: [`Point[T]`](Point.md) - The vector to subtract from both endpoints of the segment.
 
 #### Returns
 

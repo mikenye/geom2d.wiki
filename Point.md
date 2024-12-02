@@ -197,7 +197,7 @@ func (p Point[float64]) Reflect(axis ReflectionAxis, line ...LineSegment[float64
 #### Parameters
 
  - `axis`: Axis - The axis of reflection (`ReflectAcrossXAxis`, `ReflectAcrossYAxis`, or `ReflectAcrossCustomLine`).
- - `line`: Optional `LineSegment[T]` - The line for `ReflectAcrossCustomLine` reflection.
+ - `line`: Optional [`LineSegment[T]`](Linesegment.md) - The line for `ReflectAcrossCustomLine` reflection.
 
 #### Returns
 
@@ -424,9 +424,9 @@ cross := p.CrossProduct(q) // cross = -2
 func (p Point[T]) DistanceToLineSegment(l LineSegment[T]) float64
 ```
 
-`DistanceToLineSegment` calculates the orthogonal distance from the `Point` `p` to the specified `LineSegment` `l`. This distance is determined by projecting the `Point` `p` onto the `LineSegment` and measuring the distance from `p` to the projected `Point`.
+`DistanceToLineSegment` calculates the orthogonal distance from the `Point` `p` to the specified [`LineSegment`](Linesegment.md) `l`. This distance is determined by projecting the `Point` `p` onto the [`LineSegment`](Linesegment.md) and measuring the distance from `p` to the projected `Point`.
 
-The function first computes the projection of `p` onto the `LineSegment` defined by the endpoints of `l`. It then converts the original `Point` `p` to a `Point[float64]` to ensure accurate distance calculation, as the `DistanceToPoint` function operates on `float64` points.
+The function first computes the projection of `p` onto the [`LineSegment`](Linesegment.md) defined by the endpoints of `l`. It then converts the original `Point` `p` to a `Point[float64]` to ensure accurate distance calculation, as the `DistanceToPoint` function operates on `float64` points.
 
 #### Returns
 
@@ -552,17 +552,17 @@ isEqual := p.Eq(q) // isEqual is true because p and q have the same coordinates
 func (p Point[T]) IsOnLineSegment(l LineSegment[T]) bool
 ```
 
-`IsOnLineSegment` determines whether a `Point` lies on a given `LineSegment`.
+`IsOnLineSegment` determines whether a `Point` lies on a given [`LineSegment`](Linesegment.md).
 
-This method first checks if the `Point` is collinear with the endpoints of the `LineSegment` using an orientation check. If the `Point` is not collinear, it cannot be on the segment. If the point is collinear, the function then verifies if the point lies within the bounding box defined by the segment's endpoints.
+This method first checks if the `Point` is collinear with the endpoints of the [`LineSegment`](Linesegment.md) using an orientation check. If the `Point` is not collinear, it cannot be on the segment. If the point is collinear, the function then verifies if the point lies within the bounding box defined by the segment's endpoints.
 
 #### Parameters
 
- - `l`: `LineSegment[T]`, the `LineSegment` against which the Point's position is tested.
+ - `l`: [`LineSegment[T]`](Linesegment.md), the [`LineSegment`](Linesegment.md) against which the Point's position is tested.
 
 #### Returns
 
- - `bool`: `true` if the `Point` lies on the `LineSegment`, `false` otherwise.
+ - `bool`: `true` if the `Point` lies on the [`LineSegment`](Linesegment.md), `false` otherwise.
 
 #### Example
 
@@ -580,17 +580,17 @@ onSegment := p.IsOnLineSegment(segment)  // true as p lies on segment
 func (p Point[T]) ProjectOntoLineSegment(l LineSegment[T]) Point[float64]
 ```
 
-`ProjectOntoLineSegment` projects the `Point` `p` onto a given `LineSegment` `l`. The function calculates the closest point on the `LineSegment` defined by the endpoints `l.Start()` and `l.End()` to the `Point` `p`. It utilizes vector mathematics to determine the projection of `Point` `p` onto the infinite line represented by the `LineSegment`. If the projected point falls beyond the ends of the `LineSegment`, the function returns the closest endpoint of the segment.
+`ProjectOntoLineSegment` projects the `Point` `p` onto a given [`LineSegment`](Linesegment.md) `l`. The function calculates the closest point on the [`LineSegment`](Linesegment.md) defined by the endpoints `l.Start()` and `l.End()` to the `Point` `p`. It utilizes vector mathematics to determine the projection of `Point` `p` onto the infinite line represented by the [`LineSegment`](Linesegment.md). If the projected point falls beyond the ends of the [`LineSegment`](Linesegment.md), the function returns the closest endpoint of the segment.
 
 #### Parameters
 
- - `l`: The `LineSegment` onto which the `Point` is projected. It consists of two endpoints: `Start()` and `End()`.
+ - `l`: The [`LineSegment`](Linesegment.md) onto which the `Point` is projected. It consists of two endpoints: `Start()` and `End()`.
 
 #### Returns
 
  - A `Point[float64]` representing the coordinates of the projected point. 
 
-If the `LineSegment` is degenerate (both endpoints are the same), the function returns the coordinates of the `Start()` Point of the `LineSegment`.
+If the [`LineSegment`](Linesegment.md) is degenerate (both endpoints are the same), the function returns the coordinates of the `Start()` Point of the [`LineSegment`](Linesegment.md).
 
 ## Utility Functions
 
