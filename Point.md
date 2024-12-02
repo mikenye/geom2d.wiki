@@ -2,7 +2,16 @@
 
 ## Overview
 
-A `Point` represents a location in 2D space, with `x` and `y` coordinates of a generic type `T` that supports signed numeric operations. The `Point` type provides a variety of methods for creation, transformation, comparison, and geometric queries.
+The `Point` type in the `geom2d` library represents a single location in a two-dimensional plane. It is a versatile and fundamental data type used extensively in computational geometry operations, from defining line segments and polygons to performing transformations and measurements.
+
+The `Point` type is designed for precision, flexibility, and compatibility with generic numeric types. It serves as the foundation for more complex geometric primitives and operations.
+
+**Common Use Cases**
+
+ - Defining vertices for line segments, polygons, and other geometric primitives.
+ - Performing vector math for geometric calculations like intersections and projections.
+ - Transforming geometry through rotation, reflection, and scaling.
+ - Serving as the foundation for higher-level computational geometry operations.
 
 ## Creation
 
