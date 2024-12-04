@@ -4,8 +4,6 @@
 
 The `LineSegment` type in the `geom2d` library represents a straight line segment between two points in a two-dimensional plane. It is a fundamental geometric primitive that serves as a building block for many higher-level operations, including intersection detection, distance calculations, and transformations.
 
-The `LineSegment` type includes a variety of methods and utilities to simplify working with line segments. These methods are designed with a focus on precision, flexibility, and adherence to mathematical principles, supporting both generic types and robust computational geometry operations.
-
 **Common Use Cases**
 
  - Checking geometric relationships between line segments (e.g., collinear, intersecting).
@@ -62,29 +60,70 @@ This function provides access to the ending [`Point`](Point.md) of the `LineSegm
 
 ### `Length`
 
-`Length` calculates the length of the line segment.
+```go
+func (AB LineSegment[T]) Length(opts ...Option) float64
+```
 
-This function computes the distance between the starting point and the ending point of the line segment `AB`, using the Euclidean distance formula.
+`Length` calculates the length of the line segment, optionally using an epsilon threshold to adjust the precision of the calculation.
+
+#### Parameters
+
+ - `opts`: A variadic slice of `Option` functions to customize the behavior of the calculation.
+   - `WithEpsilon(epsilon float64)`: Specifies a tolerance for snapping small floating-point deviations in the calculated length to cleaner values, improving robustness.
+
+#### Behavior
+
+ - The function computes the Euclidean distance between the `start` and `end` points of the line segment using the [`Point.DistanceToPoint`](Point.md#distancetopoint) method.
+ - If `WithEpsilon` is provided, the resulting length is adjusted such that small deviations due to floating-point precision errors are corrected.
 
 #### Returns
 
- - `float64`: The length of the line segment.
+ - `float64`: The length of the line segment, optionally adjusted based on epsilon.
+
+#### Example
+
+```go
+segment := geom2d.NewLineSegment(geom2d.NewPoint(0, 0), geom2d.NewPoint(3, 4))
+length := segment.Length() // length will be 5.0
+```
+
+#### Notes
+
+ - This function relies on the [`Point.DistanceToPoint`](Point.md#distancetopoint), which supports epsilon adjustments for distance calculations. Epsilon is particularly useful for floating-point coordinates where minor imprecisions might affect the result.
 
 ---
 
 ### `Midpoint`
 
 ```go
-func (AB LineSegment[T]) Midpoint() Point[float64]
+func (AB LineSegment[T]) Midpoint(opts ...Option) Point[float64]
 ```
 
-`Midpoint` calculates the midpoint of the line segment.
+`Midpoint` calculates the midpoint of the line segment, optionally applying an epsilon threshold to adjust the precision of the result.
 
-This function finds the midpoint by averaging the `x` and `y` coordinates of the start and end points. The result is returned as a [`Point[float64]`](Point.md), regardless of the segment’s original coordinate type, ensuring precision.
+#### Parameters
+ - `opts`: A variadic slice of Option functions to customize the behavior of the calculation.
+   - `WithEpsilon(epsilon float64)`: Specifies a tolerance for snapping near-integer or near-zero results to cleaner values, improving robustness in floating-point calculations.
+
+#### Behavior
+
+ - The midpoint is calculated by averaging the x and y coordinates of the `start` and `end` points of the line segment.
+ - If `WithEpsilon` is provided, the resulting midpoint coordinates are adjusted such that small deviations due to floating-point precision errors are corrected.
 
 #### Returns
+ - `Point[float64]`: The midpoint of the line segment as a point with floating-point coordinates, optionally adjusted based on epsilon.
 
- - [`Point[float64]`](Point.md): The midpoint of the line segment as a point with floating-point coordinates.
+#### Example
+
+```go
+segment := geom2d.NewLineSegment(geom2d.NewPoint(0, 0), geom2d.NewPoint(4, 4))
+midpoint := segment.Midpoint() // midpoint will be (2.0, 2.0)
+```
+
+#### Notes
+
+ - Epsilon adjustment is particularly useful when working with floating-point coordinates where minor imprecisions could affect the midpoint calculation.
+ - The midpoint is always returned as `Point[float64]`, ensuring precision regardless of the coordinate type of the original line segment.
 
 ---
 
@@ -200,19 +239,46 @@ reflected := AB.Reflect(geom2d.ReflectAcrossCustomLine, customAxis)
 ### `Rotate`
 
 ```go
-func (AB LineSegment[T]) Rotate(pivot Point[T], radians float64) LineSegment[float64]
+func (AB LineSegment[T]) Rotate(pivot Point[T], radians float64, opts ...Option) LineSegment[float64]
 ```
 
-`Rotate` rotates the `LineSegment` around a given pivot point by a specified angle in radians.
+`Rotate` rotates the `LineSegment` around a given pivot point by a specified angle in radians. Optionally, an epsilon threshold can be applied to adjust the precision of the resulting coordinates.
 
 #### Parameters
 
-- `pivot`: [`Point[T]`](Point.md) - The point around which to rotate the line segment.
+ - `pivot`: [`Point[T]`](Point.md) - The point around which to rotate the line segment.
  - `radians`: `float64` - The rotation angle in radians.
+ - `opts`: A variadic slice of `Option` functions to customize the behavior of the rotation.
+   - `WithEpsilon(epsilon float64)`: Specifies a tolerance for snapping near-zero or near-integer values in the resulting coordinates to cleaner values, improving robustness.
+
+#### Behavior
+
+ - The function rotates the start and end points of the line segment around the given pivot point by the specified angle using the [`Point.Rotate`](Point.md#rotate) method.
+ - If `WithEpsilon` is provided, epsilon adjustments are applied to the rotated coordinates to handle floating-point precision errors.
 
 #### Returns
 
- - `LineSegment[float64]` - A new line segment representing the rotated position.
+ - `LineSegment[float64]`: A new line segment representing the rotated position, with floating-point coordinates.
+
+#### Example
+
+```go
+segment := geom2d.NewLineSegment(geom2d.NewPoint(0, 0), geom2d.NewPoint(10, 0))
+pivot := geom2d.NewPoint(0, 0)
+angle := math.Pi / 2 // Rotate 90 degrees
+
+// Default behavior (no epsilon adjustment)
+rotatedSegment := segment.Rotate(pivot, angle)
+// rotatedSegment = LineSegment[(0, 0) -> (6.123233995736757e-16, 10)]
+
+// With epsilon adjustment
+rotatedSegmentWithEpsilon := segment.Rotate(pivot, angle, geom2d.WithEpsilon(1e-10))
+rotatedSegmentWithEpsilon =LineSegment[(0, 0) -> (0, 10)]
+```
+#### Notes
+
+ - Epsilon adjustment is particularly useful when the rotation involves floating-point calculations that could result in minor inaccuracies.
+ - The returned line segment always has `float64` coordinates, ensuring precision regardless of the coordinate type of the original line segment.
 
 ---
 
@@ -340,7 +406,7 @@ translated := segment.AddVector(geom2d.NewPoint(2, 3)) // `translated` will be a
 ### `DistanceToLineSegment`
 
 ```go
-func (AB LineSegment[T]) DistanceToLineSegment(CD LineSegment[T]) float64
+func (AB LineSegment[T]) DistanceToLineSegment(CD LineSegment[T], opts ...Option) float64
 ```
 
 `DistanceToLineSegment` calculates the minimum distance between two line segments, `AB` and `CD`.
@@ -350,6 +416,17 @@ If the segments intersect or touch at any point, the function returns `0`, as th
 #### Parameters
 
  - `CD`: `LineSegment[T]` - The line segment to compare with `AB`.
+ - `opts`: A variadic slice of Option functions to customize the behavior of the calculation.
+   - `WithEpsilon(epsilon float64)`: Specifies a tolerance for snapping near-zero results to zero or for handling small floating-point deviations in distance calculations.
+
+#### Behavior
+
+ - The function checks whether the segments intersect or touch. If so, the distance is immediately returned as 0.
+ - For non-intersecting segments, the function calculates the shortest distance using the following steps:
+   1. Compute direct distances between the endpoints of `AB` and `CD`.
+   2. Compute distances to the perpendicular projections of each endpoint onto the opposite segment.
+   3. Track the minimum distance among all calculations and return this value.
+ - If `WithEpsilon` is provided, epsilon adjustments are applied to the calculated distances and projections to ensure robustness against floating-point precision errors.
 
 #### Returns
 
@@ -369,49 +446,95 @@ segmentCD := geom2d.NewLineSegment(geom2d.NewPoint(3, 3), geom2d.NewPoint(5, 5))
 distance := segmentAB.DistanceToLineSegment(segmentCD) // `distance` ≈ 1.4142135623730951
 ```
 
+#### Notes
+
+ - Epsilon adjustment is particularly useful when working with floating-point coordinates, where small imprecisions might cause distances to deviate slightly from expected values.
+ - This function is backward-compatible, maintaining exact calculations if no options are provided.
+
+
 ---
 
 ### `DistanceToPoint`
 
 ```go
-func (AB LineSegment[T]) DistanceToPoint(p Point[T]) float64
+func (AB LineSegment[T]) DistanceToPoint(p Point[T], opts ...Option) float64
 ```
 
-`DistanceToPoint` calculates the orthogonal distance from the specified Point `p` to the LineSegment `AB`. This distance is determined by projecting the [`Point`](Point.md) `p` onto the `LineSegment` and measuring the distance from `p` to the projected [`Point`](Point.md).
+`DistanceToPoint` calculates the orthogonal (shortest) distance from a specified [`Point`](Point.md) `p` to the `LineSegment` `AB`. This distance is determined by projecting the [`Point`](Point.md) `p` onto the `LineSegment` and measuring the distance from `p` to the projected [`Point`](Point.md).
 
-Returns the distance as a `float64`.
+#### Parameters
 
-The function first computes the projection of `p` onto the line segment defined by the endpoints of `l`. It then converts the original point `p` to a [`Point[float64]`](Point.md) to ensure accurate distance calculation, as the DistanceToPoint function operates on float64 points.
+ - `p`: The [`Point`](Point.md) for which the distance to the `LineSegment` `AB` is calculated.
+ - `opts`: A variadic slice of `Option` functions to customize the behavior of the calculation.
+   - `WithEpsilon(epsilon float64)`: Specifies a tolerance for snapping near-zero results to zero or handling small floating-point deviations in distance calculations.
+
+#### Behavior
+
+ - The function computes the projection of `p` onto the given `LineSegment` `AB`. This is the closest point on `AB` to `p`, whether it lies within the segment bounds or at an endpoint.
+ - The orthogonal distance is then calculated as the Euclidean distance between `p` and the projected point.
+ - If `WithEpsilon` is provided, epsilon adjustments are applied to the calculated distance to ensure robustness against floating-point precision errors.
+
+#### Returns
+ - `float64`: The shortest distance between the point `p` and the `LineSegment` `AB`, optionally adjusted based on epsilon.
+
+#### Example
+
+```go
+segmentAB := geom2d.NewLineSegment(geom2d.NewPoint(0, 0), geom2d.NewPoint(6, 8))
+p := geom2d.NewPoint(3, 4)
+distance := segmentAB.DistanceToPoint(p) // distance = 0
+```
+
+#### Notes
+
+ - This function leverages the [`Point.DistanceToLineSegment`](Point.md#distancetolinesegment) method to perform the calculation, ensuring precision and consistency across related operations.
+ - Epsilon adjustment is particularly useful for applications involving floating-point data, where small deviations can affect the accuracy of results.
 
 ---
 
 ### `Eq`
 
 ```go
-func (AB LineSegment[T]) Eq(CD LineSegment[T]) bool
+func (AB LineSegment[T]) Eq(CD LineSegment[T], opts ...Option) bool
 ```
 
-`Eq` checks if two LineSegments are equal by comparing their start and end [`Points`](Point.md).
+`Eq` checks if two line segments are equal by comparing their `start` and `end` points.
 
-This method returns true if both the `start` and `end` points of the current line segment (`AB`) are equal to the corresponding `start` and `end` points of the `CD` line segment.
-
-Equality is determined based on the [`Eq` method of the `Point`](Point.md#eq) type.
+Equality can be evaluated either exactly (default) or approximately using an epsilon threshold.
 
 #### Parameters
 
- - `CD`: `LineSegment[T]` - The `LineSegment` to compare with the current `LineSegment`.
+ - `CD`: `LineSegment[T]` - The line segment to compare with the current line segment.
+ - `opts`: A variadic slice of `Option` functions to customize the equality check.
+   - `WithEpsilon(epsilon float64)`: Specifies a tolerance for comparing the `start` and `end` points of the line segments. If the absolute difference between the coordinates of the points is less than epsilon, they are considered equal.
+
+#### Behavior
+
+ - By default, the function performs an exact equality check, returning true only if both the `start` and `end` points of `AB` and `CD` are identical.
+ - If `WithEpsilon` is provided, the function performs an approximate equality check, considering the points equal if their coordinate differences are within the specified epsilon threshold.
 
 #### Returns
 
- - `bool` - Returns `true` if both line segments have identical start and end points, and `false` otherwise.
+ - `bool` - Returns `true` if both line segments have identical (or approximately equal) `start` and `end` points; otherwise, `false`.
 
 #### Example
 
 ```go
-segment1 := geom2d.NewLineSegment(geom2d.NewPoint(1, 1), geom2d.NewPoint(4, 5))
-segment2 := geom2d.NewLineSegment(geom2d.NewPoint(1, 1), geom2d.NewPoint(4, 5))
-equal := segment1.Eq(segment2) // equal is true
+segment1 := geom2d.NewLineSegment(geom2d.NewPoint(1.0, 1.0), geom2d.NewPoint(4.0, 5.0))
+segment2 := geom2d.NewLineSegment(geom2d.NewPoint(1.0, 1.0), geom2d.NewPoint(4.0, 5.0))
+
+// Default behavior (exact equality)
+equal := segment1.Eq(segment2) // equal will be true
+
+// Approximate equality with epsilon
+segment3 := geom2d.NewLineSegment(geom2d.NewPoint(1.00001, 1.00001), geom2d.NewPoint(4.00001, 5.00001))
+approximatelyEqual := segment1.Eq(segment3, geom2d.WithEpsilon(1e-4)) // approximatelyEqual will be true
 ```
+
+#### Notes
+
+ - Approximate equality is useful when comparing line segments with floating-point coordinates, where small precision errors might otherwise cause inequality.
+ - This function relies on the `Eq` method of the [`Point`](Point.md) type, which supports epsilon adjustments.
 
 ---
 
@@ -491,7 +614,7 @@ intersection, intersects := AB.IntersectionPoint(CD)
 ### `RelationshipToLineSegment`
 
 ```go
-func (AB LineSegment[T]) RelationshipToLineSegment(CD LineSegment[T]) LineSegmentsRelationship
+func (AB LineSegment[T]) RelationshipToLineSegment(CD LineSegment[T], opts ...Option) LineSegmentsRelationship
 ```
 
 `RelationshipToLineSegment` determines the spatial relationship between two line segments, `AB` and `CD`.
@@ -500,7 +623,16 @@ This function evaluates the relationship between two line segments, `AB` and `CD
 
 #### Parameters
 
- - `CD`: `LineSegment[T]` - The line segment to compare with `AB`.
+ - `CD`: `LineSegment[T]` - The line segment to compare with `AB`. 
+ - `opts`: A variadic slice of Option functions to customize the behavior of the relationship check.
+   - `WithEpsilon(epsilon float64)`: Specifies a tolerance for comparing points and collinearity calculations.
+
+#### Behavior
+
+ - The function first checks if the two line segments are exactly equal (or approximately equal if epsilon is provided).
+ - It then evaluates endpoint coincidences, collinearity, intersection, and containment using orientation tests, point-on-segment checks, and direct comparisons.
+ - If `WithEpsilon` is provided, epsilon adjustments are applied to point comparisons, collinearity checks, and point-on-segment tests to ensure robustness against floating-point imprecision.
+
 
 #### Returns
 
@@ -604,6 +736,11 @@ relationship := AB.RelationshipToLineSegment(CD)
 
 // relationship = LSRCollinearCDinAB
 ```
+
+#### Notes
+
+ - Epsilon adjustment is particularly useful when working with floating-point coordinates, where small precision errors might otherwise cause incorrect results.
+ - This function relies on the [`Point.Eq`](Point.md#eq) method, which supports epsilon adjustments.
 
 ---
 

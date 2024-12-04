@@ -4,7 +4,7 @@
 
 The `Point` type in the `geom2d` library represents a single location in a two-dimensional plane. It is a versatile and fundamental data type used extensively in computational geometry operations, from defining line segments and polygons to performing transformations and measurements.
 
-The `Point` type is designed for precision, flexibility, and compatibility with generic numeric types. It serves as the foundation for more complex geometric primitives and operations.
+The `Point` type serves as the foundation for more complex geometric primitives and operations.
 
 **Common Use Cases**
 
@@ -164,7 +164,7 @@ result := p1.Add(p2) // result is a Point with coordinates (4, 6)
 ### `Div`
 
 ```go
-func (p Point[T]) Div(k T) Point[float64]
+func (p Point[T]) Div(k T, opts ...Option) Point[float64]
 ```
 
 `Div` returns a new `Point` that scales the calling `Point` `p` by dividing each of its coordinates by a scalar value `k`. This method performs division and returns a `Point` of type `Point[float64]` to preserve any fractional values, making it suitable for applications where precise scaling is required.
@@ -172,6 +172,8 @@ func (p Point[T]) Div(k T) Point[float64]
 #### Parameters
 
  - `k`: The scalar value by which to divide the `x` and `y` coordinates of `Point` `p`.
+ - `opts`: A variadic slice of `Option` functions to customize the behavior of the division.
+   - `WithEpsilon(epsilon float64)`: Adjusts the result by snapping small floating-point deviations to cleaner values based on the specified epsilon threshold.
 
 #### Returns
 
@@ -217,7 +219,7 @@ reflected := p.Reflect(geom2d.ReflectAcrossCustomLine, customLine) // Reflect ac
 ### `Rotate`
 
 ```go
-func (p Point[T]) Rotate(pivot Point[T], radians float64) Point[float64]
+func (p Point[T]) Rotate(pivot Point[T], radians float64, opts ...Option) Point[float64]
 ```
 
 `Rotate` rotates the `Point` by a specified angle (in radians) around a given origin `Point`.
@@ -226,6 +228,8 @@ func (p Point[T]) Rotate(pivot Point[T], radians float64) Point[float64]
 
  - `origin`: `Point[T]` - The origin `Point` around which to rotate.
  - `radians`: `float64` - The rotation angle in radians.
+ - `opts`: `...Option` - Functional options for customizing the rotation behavior.
+   - `WithEpsilon(epsilon float64)`: Specifies a tolerance for rounding small floating-point deviations to cleaner values (e.g., snapping near-zero values to zero).
 
 #### Returns
 
@@ -234,9 +238,13 @@ func (p Point[T]) Rotate(pivot Point[T], radians float64) Point[float64]
 #### Example
 
 ```go
-p := geom2d.NewPoint[float64](3.0, 4.0)
-origin := geom2d.NewPoint[float64](1.0, 1.0)
-rotated := p.Rotate(origin, math.Pi/2) // Rotates p 90 degrees around origin: (-2, 3)
+pivot := geom2d.NewPoint(1.0, 1.0)
+circle := geom2d.NewCircle(geom2d.NewPoint(3.0, 3.0), 5.0)
+
+// Rotates the circle 90 degrees around (1.0, 1.0)
+rotatedCircle := circle.Rotate(pivot, math.Pi/2, geom2d.WithEpsilon(1e-10))
+
+// rotatedCircle = Circle[center=(-1, 3), radius=5]
 ```
 
 ---
@@ -421,12 +429,18 @@ cross := p.CrossProduct(q) // cross = -2
 ### `DistanceToLineSegment`
 
 ```go
-func (p Point[T]) DistanceToLineSegment(l LineSegment[T]) float64
+func (p Point[T]) DistanceToLineSegment(l LineSegment[T], opts ...Option) float64
 ```
 
 `DistanceToLineSegment` calculates the orthogonal distance from the `Point` `p` to the specified [`LineSegment`](Linesegment.md) `l`. This distance is determined by projecting the `Point` `p` onto the [`LineSegment`](Linesegment.md) and measuring the distance from `p` to the projected `Point`.
 
 The function first computes the projection of `p` onto the [`LineSegment`](Linesegment.md) defined by the endpoints of `l`. It then converts the original `Point` `p` to a `Point[float64]` to ensure accurate distance calculation, as the `DistanceToPoint` function operates on `float64` points.
+
+#### Parameters
+
+ - `l`: The [`LineSegment`](Linesegment.md) to which the distance is calculated.
+ - `opts`: A variadic slice of `Option` functions to customize the calculation behavior.
+   - `WithEpsilon(epsilon float64)`: Adjusts the result by snapping small floating-point deviations to cleaner values based on the specified epsilon threshold.
 
 #### Returns
 
@@ -435,9 +449,9 @@ The function first computes the projection of `p` onto the [`LineSegment`](Lines
 #### Example
 
 ```go
-	l := geom2d.NewLineSegment(geom2d.NewPoint(0, 0), geom2d.NewPoint(5, 5))
-	p := geom2d.NewPoint(5, 0)
-	d := p.DistanceToLineSegment(l) // d = 3.5355339059327378
+ l := geom2d.NewLineSegment(geom2d.NewPoint(0, 0), geom2d.NewPoint(5, 5))
+ p := geom2d.NewPoint(5, 0)
+ d := p.DistanceToLineSegment(l) // d = 3.5355339059327378
 ```
 
 ---
@@ -445,7 +459,7 @@ The function first computes the projection of `p` onto the [`LineSegment`](Lines
 ### `DistanceToPoint`
 
 ```go
-func (p Point[T]) DistanceToPoint(q Point[T]) float64
+func (p Point[T]) DistanceToPoint(q Point[T], opts ...Option) float64
 ```
 
 `DistanceToPoint` calculates the Euclidean (straight-line) distance between `Point` `p` and another `Point` `q`. This method returns the distance as a `float64`, allowing for precise measurement of the straight-line separation between two points.
@@ -453,6 +467,8 @@ func (p Point[T]) DistanceToPoint(q Point[T]) float64
 #### Parameters
 
  - `q`: The `Point` to which the distance is calculated from the calling `Point`.
+ - `opts`: A variadic slice of `Option` functions to customize the behavior of the calculation.
+   - `WithEpsilon(epsilon float64)`: Adjusts the result by snapping near-zero distances (or distances close to clean values like integers) to a more precise value based on the specified epsilon threshold.
 
 #### Returns
 
@@ -523,26 +539,45 @@ func (p Point[T]) DotProduct(q Point[T]) T
 ### `Eq`
 
 ```go
-func (p Point[T]) Eq(q Point[T]) bool
+func (p Point[T]) Eq(q Point[T], opts ...Option) bool
 ```
 
-`Eq` reports whether the calling `Point` `p` is equal to another `Point` `q`. Two points are considered equal if both their `x` and `y` coordinates are identical.
+`Eq` determines whether the calling `Point` `p` is equal to another `Point` `q`.
+
+Equality can be evaluated either exactly (default) or approximately using an epsilon threshold.
 
 #### Parameters
 
  - `q`: The `Point` to compare with the calling `Point`.
+ - `opts`: A variadic slice of `Option` functions to customize the equality check.
+   - `WithEpsilon(epsilon float64)`: Specifies a tolerance for comparing the coordinates of `p` and `q`. If the absolute difference between the coordinates of `p` and `q` is less than epsilon, they are considered equal.
+
+#### Behavior
+
+ - By default, the function performs an exact equality check, returning true only if the `x` and `y` coordinates of `p` and `q` are identical.
+ - If the `WithEpsilon` option is provided, the function performs an approximate equality check, considering `p` and `q` equal if their coordinate differences are within the specified epsilon threshold.
 
 #### Returns
 
- - `bool`: `true` if the `x` and `y` coordinates of `p` and `q` are equal; otherwise, `false`.
+ - `bool`: `true` if `p` and `q` are equal based on the specified comparison mode; otherwise, `false`.
 
 #### Example
 
 ```go
-p := geom2d.NewPoint(3, 4)
-q := geom2d.NewPoint(3, 4)
-isEqual := p.Eq(q) // isEqual is true because p and q have the same coordinates
+ p := geom2d.NewPoint(3.0, 4.0)
+ q := geom2d.NewPoint(3.0, 4.0)
+
+ // Exact equality
+ isEqual := p.Eq(q) // isEqual is true
+
+ // Approximate equality with epsilon
+ r := geom2d.NewPoint(3.000001, 4.000001)
+ isApproximatelyEqual := p.Eq(r, geom2d.WithEpsilon(1e-5)) // isApproximatelyEqual is true
 ```
+
+#### Notes
+
+ - Approximate equality is particularly useful when comparing points with floating-point coordinates, where small precision errors may result in slightly different values.
 
 ---
 
