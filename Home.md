@@ -4,8 +4,8 @@
 
 * [**Points**](Point.md)
 * [**Line Segments**](Linesegment.md)
-* **Circles**
-* **Rectangles**
+* [**Circles**](Circle.md)
+* [**Rectangles**](Rectangle.md)
 * **Polygons** (via **PolyTree**)
 
 The library is designed for use in applications such as graphics, CAD, GIS, and game development.
@@ -32,8 +32,8 @@ Explore the detailed documentation for each type and operation:
 
 * [Point](Point.md)
 * [LineSegment](Linesegment.md)
-* Circle
-* Rectangle
+* [Circle](Circle.md)
+* [Rectangle](Rectangle.md)
 * PolyTree
 
 ## Examples
