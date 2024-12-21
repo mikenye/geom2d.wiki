@@ -3,7 +3,7 @@
 # geom2d
 
 ```go
-import "geom2d"
+import "github.com/mikenye/geom2d"
 ```
 
 Package geom2d provides a comprehensive set of tools for computational geometry in two dimensions.
@@ -62,6 +62,7 @@ geom2d builds upon the work of others and is grateful for the foundations they h
   - [func \(c Circle\[T\]\) AsInt\(\) Circle\[int\]](<#Circle[T].AsInt>)
   - [func \(c Circle\[T\]\) AsIntRounded\(\) Circle\[int\]](<#Circle[T].AsIntRounded>)
   - [func \(c Circle\[T\]\) BoundingBox\(\) Rectangle\[T\]](<#Circle[T].BoundingBox>)
+  - [func \(c Circle\[int\]\) Bresenham\(yield func\(Point\[int\]\) bool\)](<#Circle[int].Bresenham>)
   - [func \(c Circle\[T\]\) Center\(\) Point\[T\]](<#Circle[T].Center>)
   - [func \(c Circle\[T\]\) Circumference\(\) float64](<#Circle[T].Circumference>)
   - [func \(c Circle\[T\]\) Eq\(other Circle\[T\], opts ...Option\) bool](<#Circle[T].Eq>)
@@ -83,6 +84,7 @@ geom2d builds upon the work of others and is grateful for the foundations they h
   - [func \(l LineSegment\[T\]\) AsInt\(\) LineSegment\[int\]](<#LineSegment[T].AsInt>)
   - [func \(l LineSegment\[T\]\) AsIntRounded\(\) LineSegment\[int\]](<#LineSegment[T].AsIntRounded>)
   - [func \(l LineSegment\[T\]\) BoundingBox\(\) Rectangle\[T\]](<#LineSegment[T].BoundingBox>)
+  - [func \(l LineSegment\[int\]\) Bresenham\(yield func\(Point\[int\]\) bool\)](<#LineSegment[int].Bresenham>)
   - [func \(l LineSegment\[T\]\) Center\(opts ...Option\) Point\[float64\]](<#LineSegment[T].Center>)
   - [func \(l LineSegment\[T\]\) ContainsPoint\(p Point\[T\]\) bool](<#LineSegment[T].ContainsPoint>)
   - [func \(l LineSegment\[T\]\) DistanceToLineSegment\(other LineSegment\[T\], opts ...Option\) float64](<#LineSegment[T].DistanceToLineSegment>)
@@ -247,7 +249,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -312,7 +314,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -370,7 +372,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 	"math"
 )
 
@@ -464,7 +466,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -520,7 +522,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -612,7 +614,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -655,7 +657,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 	"math"
 )
 
@@ -712,7 +714,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -756,7 +758,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -800,7 +802,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -850,7 +852,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -869,6 +871,85 @@ func main() {
 
 ```
 Bounding box: Rectangle[(5, 5), (15, 5), (15, 15), (5, 15)]
+```
+
+</p>
+</details>
+
+<a name="Circle[int].Bresenham"></a>
+### func \(Circle\[int\]\) Bresenham
+
+```go
+func (c Circle[int]) Bresenham(yield func(Point[int]) bool)
+```
+
+Bresenham generates all points on the perimeter of a circle using Bresenham's circle\-drawing algorithm.
+
+This method is typically used for rasterized circle rendering.
+
+The function is designed to be used with a for\-loop, and thus takes a callback yield that processes each point. If the callback returns false at any point \(if the calling for\-loop is terminated, for example\), the function halts further generation.
+
+This algorithm utilizes integer arithmetic to efficiently calculate the points on the circle, making it suitable for rendering or other grid\-based operations.
+
+Parameters:
+
+- yield \(func\([Point](<#Point>)\[int\]\) bool\): A function that processes each generated point. Returning false will stop further point generation.
+
+Note: This implementation requires the circle is defined with integer\-type coordinates.
+
+<details><summary>Example</summary>
+<p>
+
+
+
+```go
+package main
+
+import (
+	"fmt"
+	"github.com/mikenye/geom2d"
+)
+
+func main() {
+	// Define a circle with center (5, 5) and radius 3.
+	c := geom2d.NewCircle(geom2d.NewPoint(5, 5), 3)
+
+	// Generate the points on the circle's perimeter.
+	c.Bresenham(func(p geom2d.Point[int]) bool {
+		fmt.Println(p)
+		return true // Continue generating points
+	})
+
+}
+```
+
+#### Output
+
+```
+Point[(5, 8)]
+Point[(5, 8)]
+Point[(5, 2)]
+Point[(5, 2)]
+Point[(8, 5)]
+Point[(2, 5)]
+Point[(8, 5)]
+Point[(2, 5)]
+Point[(6, 8)]
+Point[(4, 8)]
+Point[(6, 2)]
+Point[(4, 2)]
+Point[(8, 6)]
+Point[(2, 6)]
+Point[(8, 4)]
+Point[(2, 4)]
+Point[(7, 7)]
+Point[(3, 7)]
+Point[(7, 3)]
+Point[(3, 3)]
+Point[(7, 7)]
+Point[(3, 7)]
+Point[(7, 3)]
+Point[(3, 3)]
 ```
 
 </p>
@@ -897,7 +978,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -939,7 +1020,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 	"math"
 )
 
@@ -997,7 +1078,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -1027,7 +1108,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -1070,7 +1151,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -1132,7 +1213,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -1196,7 +1277,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -1259,7 +1340,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -1324,7 +1405,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -1406,7 +1487,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -1479,7 +1560,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 	"math"
 )
 
@@ -1528,7 +1609,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -1570,7 +1651,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -1617,7 +1698,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -1680,7 +1761,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -1727,7 +1808,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -1787,7 +1868,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -1841,7 +1922,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -1893,7 +1974,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -1947,7 +2028,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -1969,6 +2050,65 @@ func main() {
 
 ```
 Rectangle[(3, 1), (6, 1), (6, 4), (3, 4)]
+```
+
+</p>
+</details>
+
+<a name="LineSegment[int].Bresenham"></a>
+### func \(LineSegment\[int\]\) Bresenham
+
+```go
+func (l LineSegment[int]) Bresenham(yield func(Point[int]) bool)
+```
+
+Bresenham generates all the integer points along the line segment using Bresenham's line algorithm. It is an efficient way to rasterize a line in a grid or pixel\-based system.
+
+The function is designed to be used with a for\-loop, and thus takes a callback yield that processes each point. If the callback returns false at any point \(if the calling for\-loop is terminated, for example\), the function halts further generation.
+
+Example use cases include: \- Rendering lines in graphics applications. \- Generating grid points for pathfinding.
+
+Parameters:
+
+- yield \(func\([Point](<#Point>)\[int\]\) bool\): A function that processes each generated point. Returning false will stop further point generation.
+
+Note: This method requires integer\-type coordinates for the line segment.
+
+<details><summary>Example</summary>
+<p>
+
+
+
+```go
+package main
+
+import (
+	"fmt"
+	"github.com/mikenye/geom2d"
+)
+
+func main() {
+	// Define a line segment
+	line := geom2d.NewLineSegment(geom2d.NewPoint(0, 0), geom2d.NewPoint(5, 3))
+
+	// Print the points generated by Bresenham's algorithm
+	line.Bresenham(func(p geom2d.Point[int]) bool {
+		fmt.Println(p)
+		return true
+	})
+
+}
+```
+
+#### Output
+
+```
+Point[(0, 0)]
+Point[(1, 1)]
+Point[(2, 1)]
+Point[(3, 2)]
+Point[(4, 2)]
+Point[(5, 3)]
 ```
 
 </p>
@@ -2011,7 +2151,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -2059,7 +2199,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -2119,7 +2259,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 	"math"
 )
 
@@ -2182,7 +2322,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -2225,7 +2365,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -2281,7 +2421,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -2310,7 +2450,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -2362,7 +2502,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -2421,7 +2561,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -2493,7 +2633,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -2534,7 +2674,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -2588,7 +2728,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -2680,7 +2820,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -2765,7 +2905,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -2832,7 +2972,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -2908,7 +3048,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -2998,7 +3138,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -3072,7 +3212,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 	"math"
 )
 
@@ -3144,7 +3284,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -3217,7 +3357,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -3260,7 +3400,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -3307,7 +3447,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -3374,7 +3514,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -3435,7 +3575,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -3501,7 +3641,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -3565,7 +3705,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -3695,7 +3835,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -3766,7 +3906,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -3823,7 +3963,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 	"image"
 )
 
@@ -3886,7 +4026,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -3928,7 +4068,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -3970,7 +4110,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -4020,7 +4160,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -4081,7 +4221,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -4144,7 +4284,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -4211,7 +4351,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -4263,7 +4403,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -4325,7 +4465,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -4381,7 +4521,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -4436,7 +4576,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -4494,7 +4634,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -4582,7 +4722,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -4654,7 +4794,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -4726,7 +4866,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -4797,7 +4937,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -4906,7 +5046,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -4980,7 +5120,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 	"math"
 )
 
@@ -5031,7 +5171,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -5074,7 +5214,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -5119,7 +5259,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -5171,7 +5311,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -5212,7 +5352,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -5285,7 +5425,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -5441,7 +5581,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -5563,7 +5703,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -5624,7 +5764,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -5689,7 +5829,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -5754,7 +5894,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -5819,7 +5959,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -5903,7 +6043,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 	"log"
 )
 
@@ -5974,7 +6114,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 	"log"
 )
 
@@ -6045,7 +6185,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 	"log"
 )
 
@@ -6140,7 +6280,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -6201,7 +6341,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -6281,7 +6421,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -6347,7 +6487,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -6421,7 +6561,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -6525,7 +6665,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -6602,7 +6742,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -6674,7 +6814,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -6750,7 +6890,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -6838,7 +6978,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -6920,7 +7060,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -7014,7 +7154,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -7076,7 +7216,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -7152,7 +7292,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -7237,7 +7377,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -7322,7 +7462,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -7410,7 +7550,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -7489,7 +7629,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -7569,7 +7709,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -7651,7 +7791,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 	"math"
 )
 
@@ -7729,7 +7869,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -7826,7 +7966,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -7903,7 +8043,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -7998,7 +8138,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -8066,22 +8206,22 @@ type PolyTreeMismatch uint8
 ```go
 const (
     // PTMNoMismatch indicates that there is no mismatch between the compared PolyTree structures.
-    PTMNoMismatch PolyTreeMismatch = 0
+    PTMNoMismatch PolyTreeMismatch = 0 << iota
 
     // PTMNilPolygonMismatch indicates that one of the PolyTree structures is nil while the other is not.
-    PTMNilPolygonMismatch PolyTreeMismatch = 1 << iota
+    PTMNilPolygonMismatch PolyTreeMismatch = 1
 
     // PTMContourMismatch indicates that the contours of the compared PolyTree structures are not identical.
     // This could mean differences in the points, their order, or their overall shape.
-    PTMContourMismatch
+    PTMContourMismatch PolyTreeMismatch = 2
 
     // PTMSiblingMismatch indicates that the siblings of the compared PolyTree structures do not match.
     // This could mean differences in the number of siblings, their contours, or their structure.
-    PTMSiblingMismatch
+    PTMSiblingMismatch PolyTreeMismatch = 4
 
     // PTMChildMismatch indicates that the children of the compared PolyTree structures do not match.
     // This could mean differences in the number of children, their contours, or their structure.
-    PTMChildMismatch
+    PTMChildMismatch PolyTreeMismatch = 8
 )
 ```
 
@@ -8141,7 +8281,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -8200,7 +8340,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -8266,7 +8406,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 	"image"
 )
 
@@ -8321,7 +8461,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -8374,7 +8514,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -8443,7 +8583,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -8512,7 +8652,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -8581,7 +8721,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -8659,7 +8799,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -8723,7 +8863,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -8783,7 +8923,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -8850,7 +8990,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -8917,7 +9057,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -8967,7 +9107,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -9035,7 +9175,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -9111,7 +9251,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -9187,7 +9327,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -9305,7 +9445,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -9376,7 +9516,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -9435,7 +9575,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -9494,7 +9634,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -9551,7 +9691,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -9620,7 +9760,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
@@ -9673,7 +9813,7 @@ package main
 
 import (
 	"fmt"
-	"geom2d"
+	"github.com/mikenye/geom2d"
 )
 
 func main() {
