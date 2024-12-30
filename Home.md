@@ -51,10 +51,12 @@ geom2d builds upon the work of others and is grateful for the foundations they h
 
 - [func EnsureClockwise\[T SignedNumber\]\(points \[\]Point\[T\]\)](<#EnsureClockwise>)
 - [func EnsureCounterClockwise\[T SignedNumber\]\(points \[\]Point\[T\]\)](<#EnsureCounterClockwise>)
+- [func IsWellFormedPolygon\[T SignedNumber\]\(points \[\]Point\[T\]\) \(bool, error\)](<#IsWellFormedPolygon>)
 - [func RelativeAngle\[T SignedNumber\]\(A, B Point\[T\], O ...Point\[T\]\) \(radians float64\)](<#RelativeAngle>)
 - [func RelativeCosineOfAngle\[T SignedNumber\]\(A, B Point\[T\], O ...Point\[T\]\) float64](<#RelativeCosineOfAngle>)
 - [func SignedArea2X\[T SignedNumber\]\(points \[\]Point\[T\]\) T](<#SignedArea2X>)
 - [type BooleanOperation](<#BooleanOperation>)
+  - [func \(o \*BooleanOperation\) String\(\) string](<#BooleanOperation.String>)
 - [type Circle](<#Circle>)
   - [func NewCircle\[T SignedNumber\]\(center Point\[T\], radius T\) Circle\[T\]](<#NewCircle>)
   - [func \(c Circle\[T\]\) Area\(\) float64](<#Circle[T].Area>)
@@ -92,7 +94,7 @@ geom2d builds upon the work of others and is grateful for the foundations they h
   - [func \(l LineSegment\[T\]\) DistanceToPoint\(p Point\[T\], opts ...Option\) float64](<#LineSegment[T].DistanceToPoint>)
   - [func \(l LineSegment\[T\]\) End\(\) Point\[T\]](<#LineSegment[T].End>)
   - [func \(l LineSegment\[T\]\) Eq\(other LineSegment\[T\], opts ...Option\) bool](<#LineSegment[T].Eq>)
-  - [func \(l LineSegment\[T\]\) IntersectionPoint\(other LineSegment\[T\]\) \(Point\[float64\], bool\)](<#LineSegment[T].IntersectionPoint>)
+  - [func \(l LineSegment\[T\]\) IntersectionGeometry\(other LineSegment\[T\], opts ...Option\) LineSegmentIntersectionResult\[float64\]](<#LineSegment[T].IntersectionGeometry>)
   - [func \(l LineSegment\[T\]\) IntersectsLineSegment\(other LineSegment\[T\]\) bool](<#LineSegment[T].IntersectsLineSegment>)
   - [func \(l LineSegment\[T\]\) Length\(opts ...Option\) float64](<#LineSegment[T].Length>)
   - [func \(l LineSegment\[T\]\) Points\(\) \[\]Point\[T\]](<#LineSegment[T].Points>)
@@ -108,6 +110,8 @@ geom2d builds upon the work of others and is grateful for the foundations they h
   - [func \(l LineSegment\[T\]\) String\(\) string](<#LineSegment[T].String>)
   - [func \(l LineSegment\[T\]\) SubLineSegment\(other LineSegment\[T\]\) LineSegment\[T\]](<#LineSegment[T].SubLineSegment>)
   - [func \(l LineSegment\[T\]\) Translate\(delta Point\[T\]\) LineSegment\[T\]](<#LineSegment[T].Translate>)
+- [type LineSegmentIntersectionResult](<#LineSegmentIntersectionResult>)
+- [type LineSegmentIntersectionType](<#LineSegmentIntersectionType>)
 - [type NewPolyTreeOption](<#NewPolyTreeOption>)
   - [func WithChildren\[T SignedNumber\]\(children ...\*PolyTree\[T\]\) NewPolyTreeOption\[T\]](<#WithChildren>)
   - [func WithSiblings\[T SignedNumber\]\(siblings ...\*PolyTree\[T\]\) NewPolyTreeOption\[T\]](<#WithSiblings>)
@@ -117,6 +121,7 @@ geom2d builds upon the work of others and is grateful for the foundations they h
   - [func ConvexHull\[T SignedNumber\]\(points \[\]Point\[T\]\) \[\]Point\[T\]](<#ConvexHull>)
   - [func NewPoint\[T SignedNumber\]\(x, y T\) Point\[T\]](<#NewPoint>)
   - [func NewPointFromImagePoint\(q image.Point\) Point\[int\]](<#NewPointFromImagePoint>)
+  - [func RoundPointToEpsilon\(point Point\[float64\], epsilon float64\) Point\[float64\]](<#RoundPointToEpsilon>)
   - [func \(p Point\[T\]\) AsFloat32\(\) Point\[float32\]](<#Point[T].AsFloat32>)
   - [func \(p Point\[T\]\) AsFloat64\(\) Point\[float64\]](<#Point[T].AsFloat64>)
   - [func \(p Point\[T\]\) AsInt\(\) Point\[int\]](<#Point[T].AsInt>)
@@ -339,6 +344,74 @@ func main() {
 
 ```
 [Point[(4, 0)] Point[(4, 4)] Point[(0, 0)]]
+```
+
+</p>
+</details>
+
+<a name="IsWellFormedPolygon"></a>
+## func IsWellFormedPolygon
+
+```go
+func IsWellFormedPolygon[T SignedNumber](points []Point[T]) (bool, error)
+```
+
+IsWellFormedPolygon checks whether a given set of points defines a well\-formed polygon. A polygon is considered well\-formed if:
+
+1. It has at least 3 points.
+2. It has a non\-zero area.
+3. It does not contain any self\-intersecting edges.
+
+Parameters:
+
+- points \(\[\]Point\[T\]\): A slice of Point\[T\] representing the vertices of the polygon.
+
+Returns:
+
+- A boolean indicating whether the polygon is well\-formed.
+- An error providing details if the polygon is not well\-formed.
+
+Example Errors:
+
+- "polygon must have at least 3 points"
+- "polygon has zero area"
+- "polygon has self\-intersecting edges: edge1 and edge2"
+
+<details><summary>Example</summary>
+<p>
+
+
+
+```go
+package main
+
+import (
+	"fmt"
+	"github.com/mikenye/geom2d"
+)
+
+func main() {
+	points := []geom2d.Point[int]{
+		geom2d.NewPoint(0, 0),
+		geom2d.NewPoint(4, 0),
+		geom2d.NewPoint(4, 3),
+		geom2d.NewPoint(0, 3),
+	}
+
+	wellFormed, err := geom2d.IsWellFormedPolygon(points)
+	if wellFormed {
+		fmt.Println("The polygon is well-formed.")
+	} else {
+		fmt.Printf("The polygon is not well-formed: %v\n", err)
+	}
+
+}
+```
+
+#### Output
+
+```
+The polygon is well-formed.
 ```
 
 </p>
@@ -573,6 +646,56 @@ const (
     BooleanSubtraction
 )
 ```
+
+<a name="BooleanOperation.String"></a>
+### func \(\*BooleanOperation\) String
+
+```go
+func (o *BooleanOperation) String() string
+```
+
+String returns the string representation of a BooleanOperation. This is useful for debugging and logging purposes.
+
+Supported operations: \- BooleanUnion: "BooleanUnion" \- BooleanIntersection: "BooleanIntersection" \- BooleanSubtraction: "BooleanSubtraction"
+
+Panics if an unsupported BooleanOperation is encountered.
+
+<details><summary>Example</summary>
+<p>
+
+
+
+```go
+package main
+
+import (
+	"fmt"
+	"github.com/mikenye/geom2d"
+)
+
+func main() {
+	op := geom2d.BooleanUnion
+	fmt.Println(op.String())
+
+	op = geom2d.BooleanIntersection
+	fmt.Println(op.String())
+
+	op = geom2d.BooleanSubtraction
+	fmt.Println(op.String())
+
+}
+```
+
+#### Output
+
+```
+BooleanUnion
+BooleanIntersection
+BooleanSubtraction
+```
+
+</p>
+</details>
 
 <a name="Circle"></a>
 ## type Circle
@@ -2471,11 +2594,11 @@ true
 </p>
 </details>
 
-<a name="LineSegment[T].IntersectionPoint"></a>
-### func \(LineSegment\[T\]\) IntersectionPoint
+<a name="LineSegment[T].IntersectionGeometry"></a>
+### func \(LineSegment\[T\]\) IntersectionGeometry
 
 ```go
-func (l LineSegment[T]) IntersectionPoint(other LineSegment[T]) (Point[float64], bool)
+func (l LineSegment[T]) IntersectionGeometry(other LineSegment[T], opts ...Option) LineSegmentIntersectionResult[float64]
 ```
 
 IntersectionPoint calculates the intersection [Point](<#Point>) between two line segments, if one exists.
@@ -2493,45 +2616,7 @@ Returns:
 - [Point](<#Point>)\[T\]: The intersection point.
 - bool: If true, the first element is the intersection point. If false, there is no intersection within the segments’ bounds or the segments are parallel.
 
-<details><summary>Example</summary>
-<p>
-
-
-
-```go
-package main
-
-import (
-	"fmt"
-	"github.com/mikenye/geom2d"
-)
-
-func main() {
-	// Define two line segments
-	AB := geom2d.NewLineSegment(geom2d.NewPoint[float64](0, 0), geom2d.NewPoint[float64](4, 4))
-	CD := geom2d.NewLineSegment(geom2d.NewPoint[float64](0, 4), geom2d.NewPoint[float64](4, 0))
-
-	// Find the intersection point
-	intersection, exists := AB.IntersectionPoint(CD)
-
-	// Print the result
-	if exists {
-		fmt.Printf("Intersection point: (%.2f, %.2f)\n", intersection.X(), intersection.Y())
-	} else {
-		fmt.Println("No intersection point exists.")
-	}
-
-}
-```
-
-#### Output
-
-```
-Intersection point: (2.00, 2.00)
-```
-
-</p>
-</details>
+todo: update doc comments and reorder
 
 <a name="LineSegment[T].IntersectsLineSegment"></a>
 ### func \(LineSegment\[T\]\) IntersectsLineSegment
@@ -3549,6 +3634,38 @@ End Point: Point[(6, 7)]
 </p>
 </details>
 
+<a name="LineSegmentIntersectionResult"></a>
+## type LineSegmentIntersectionResult
+
+
+
+```go
+type LineSegmentIntersectionResult[T SignedNumber] struct {
+    IntersectionType    LineSegmentIntersectionType // Type of intersection
+    IntersectionPoint   Point[T]                    // Valid if Type == IntersectionPoint
+    IntersectionSegment LineSegment[T]              // Valid if Type == IntersectionSegment
+}
+```
+
+<a name="LineSegmentIntersectionType"></a>
+## type LineSegmentIntersectionType
+
+
+
+```go
+type LineSegmentIntersectionType uint8
+```
+
+<a name="IntersectionNone"></a>
+
+```go
+const (
+    IntersectionNone LineSegmentIntersectionType = iota
+    IntersectionPoint
+    IntersectionSegment
+)
+```
+
 <a name="NewPolyTreeOption"></a>
 ## type NewPolyTreeOption
 
@@ -3986,6 +4103,55 @@ func main() {
 ```
 Image Point: (10,20)
 Geometry Point: Point[(10, 20)]
+```
+
+</p>
+</details>
+
+<a name="RoundPointToEpsilon"></a>
+### func RoundPointToEpsilon
+
+```go
+func RoundPointToEpsilon(point Point[float64], epsilon float64) Point[float64]
+```
+
+RoundPointToEpsilon rounds the coordinates of a point to the nearest multiple of a given epsilon value. This function is useful for reducing numerical precision issues in geometric computations.
+
+Parameters: \- point \(Point\[float64\]\): The input Point\[float64\] whose coordinates need to be rounded. \- epsilon \(float64\): The precision value to which the coordinates should be rounded.
+
+Returns: \- A new Point\[float64\] where each coordinate is rounded to the nearest multiple of epsilon.
+
+Notes: \- The epsilon value must be greater than zero.
+
+<details><summary>Example</summary>
+<p>
+
+
+
+```go
+package main
+
+import (
+	"fmt"
+	"github.com/mikenye/geom2d"
+)
+
+func main() {
+	point := geom2d.NewPoint[float64](1.234, 5.678)
+	epsilon := 0.1
+
+	roundedPoint := geom2d.RoundPointToEpsilon(point, epsilon)
+	fmt.Printf("Original point: %v\n", point)
+	fmt.Printf("Rounded point: (%.4f, %.4f)\n", roundedPoint.X(), roundedPoint.Y())
+
+}
+```
+
+#### Output
+
+```
+Original point: Point[(1.234, 5.678)]
+Rounded point: (1.2000, 5.7000)
 ```
 
 </p>
@@ -6033,223 +6199,6 @@ For intersecting polygons:
 - Computes intersection points and marks entry/exit points for traversal.
 - Traverses the polygons to construct the result of the operation.
 - Returns a nested PolyTree structure representing the operation result.
-
-<details><summary>Example (Intersection)</summary>
-<p>
-
-
-
-```go
-package main
-
-import (
-	"fmt"
-	"github.com/mikenye/geom2d"
-	"log"
-)
-
-func main() {
-
-	// define root contour
-	rootContour := []geom2d.Point[int]{
-		geom2d.NewPoint(0, 0),
-		geom2d.NewPoint(20, 0),
-		geom2d.NewPoint(20, 20),
-		geom2d.NewPoint(0, 20),
-	}
-
-	// define hole contour
-	holeContour := []geom2d.Point[int]{
-		geom2d.NewPoint(5, 5),
-		geom2d.NewPoint(15, 5),
-		geom2d.NewPoint(15, 15),
-		geom2d.NewPoint(5, 15),
-	}
-
-	// create hole polytree
-	pt1Hole, err := geom2d.NewPolyTree(holeContour, geom2d.PTHole)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	// create root polytree with hole as child
-	pt1, err := geom2d.NewPolyTree(rootContour, geom2d.PTSolid, geom2d.WithChildren(pt1Hole))
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	// create a new polytree from pt1, translated by (7, 7)
-	pt2 := pt1.Translate(geom2d.NewPoint(7, 7))
-
-	// perform Union operation
-	pt3, err := pt1.BooleanOperation(pt2, geom2d.BooleanIntersection)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	// print pt3
-	fmt.Println(pt3)
-
-}
-```
-
-#### Output
-
-```
-PolyTree: PTSolid
-Contour Points: [(15, 7), (20, 7), (20, 12), (15, 12)]
-PolyTree: PTSolid
-Contour Points: [(7, 15), (12, 15), (12, 20), (7, 20)]
-```
-
-</p>
-</details>
-
-<details><summary>Example (Subtract)</summary>
-<p>
-
-
-
-```go
-package main
-
-import (
-	"fmt"
-	"github.com/mikenye/geom2d"
-	"log"
-)
-
-func main() {
-
-	// define root contour
-	rootContour := []geom2d.Point[int]{
-		geom2d.NewPoint(0, 0),
-		geom2d.NewPoint(20, 0),
-		geom2d.NewPoint(20, 20),
-		geom2d.NewPoint(0, 20),
-	}
-
-	// define hole contour
-	holeContour := []geom2d.Point[int]{
-		geom2d.NewPoint(5, 5),
-		geom2d.NewPoint(15, 5),
-		geom2d.NewPoint(15, 15),
-		geom2d.NewPoint(5, 15),
-	}
-
-	// create hole polytree
-	pt1Hole, err := geom2d.NewPolyTree(holeContour, geom2d.PTHole)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	// create root polytree with hole as child
-	pt1, err := geom2d.NewPolyTree(rootContour, geom2d.PTSolid, geom2d.WithChildren(pt1Hole))
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	// create a new polytree from pt1, translated by (7, 7)
-	pt2 := pt1.Translate(geom2d.NewPoint(7, 7))
-
-	// perform Union operation
-	pt3, err := pt1.BooleanOperation(pt2, geom2d.BooleanSubtraction)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	// print pt3
-	fmt.Println(pt3)
-
-}
-```
-
-#### Output
-
-```
-PolyTree: PTSolid
-Contour Points: [(0, 0), (20, 0), (20, 7), (15, 7), (15, 5), (5, 5), (5, 15), (7, 15), (7, 20), (0, 20)]
-PolyTree: PTSolid
-Contour Points: [(15, 12), (20, 12), (20, 20), (12, 20), (12, 15), (15, 15)]
-```
-
-</p>
-</details>
-
-<details><summary>Example (Union)</summary>
-<p>
-
-
-
-```go
-package main
-
-import (
-	"fmt"
-	"github.com/mikenye/geom2d"
-	"log"
-)
-
-func main() {
-
-	// define root contour
-	rootContour := []geom2d.Point[int]{
-		geom2d.NewPoint(0, 0),
-		geom2d.NewPoint(20, 0),
-		geom2d.NewPoint(20, 20),
-		geom2d.NewPoint(0, 20),
-	}
-
-	// define hole contour
-	holeContour := []geom2d.Point[int]{
-		geom2d.NewPoint(5, 5),
-		geom2d.NewPoint(15, 5),
-		geom2d.NewPoint(15, 15),
-		geom2d.NewPoint(5, 15),
-	}
-
-	// create hole polytree
-	pt1Hole, err := geom2d.NewPolyTree(holeContour, geom2d.PTHole)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	// create root polytree with hole as child
-	pt1, err := geom2d.NewPolyTree(rootContour, geom2d.PTSolid, geom2d.WithChildren(pt1Hole))
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	// create a new polytree from pt1, translated by (7, 7)
-	pt2 := pt1.Translate(geom2d.NewPoint(7, 7))
-
-	// perform Union operation
-	pt3, err := pt1.BooleanOperation(pt2, geom2d.BooleanUnion)
-	if err != nil {
-		log.Fatal(err)
-	}
-
-	// print pt3
-	fmt.Println(pt3)
-
-}
-```
-
-#### Output
-
-```
-PolyTree: PTSolid
-Contour Points: [(0, 0), (20, 0), (20, 7), (27, 7), (27, 27), (7, 27), (7, 20), (0, 20)]
-  PolyTree: PTHole
-  Contour Points: [(5, 15), (7, 15), (7, 7), (15, 7), (15, 5), (5, 5)]
-  PolyTree: PTHole
-  Contour Points: [(12, 15), (15, 15), (15, 12), (12, 12)]
-  PolyTree: PTHole
-  Contour Points: [(20, 20), (12, 20), (12, 22), (22, 22), (22, 12), (20, 12)]
-```
-
-</p>
-</details>
 
 <a name="PolyTree[T].BoundingBox"></a>
 ### func \(\*PolyTree\[T\]\) BoundingBox
