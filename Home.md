@@ -97,6 +97,7 @@ geom2d builds upon the work of others and is grateful for the foundations they h
   - [func \(l LineSegment\[T\]\) IntersectionGeometry\(other LineSegment\[T\], opts ...Option\) LineSegmentIntersectionResult\[float64\]](<#LineSegment[T].IntersectionGeometry>)
   - [func \(l LineSegment\[T\]\) IntersectsLineSegment\(other LineSegment\[T\]\) bool](<#LineSegment[T].IntersectsLineSegment>)
   - [func \(l LineSegment\[T\]\) Length\(opts ...Option\) float64](<#LineSegment[T].Length>)
+  - [func \(l LineSegment\[T\]\) Normalize\(\) LineSegment\[T\]](<#LineSegment[T].Normalize>)
   - [func \(l LineSegment\[T\]\) Points\(\) \[\]Point\[T\]](<#LineSegment[T].Points>)
   - [func \(l LineSegment\[T\]\) Reflect\(axis ReflectionAxis, line ...LineSegment\[float64\]\) LineSegment\[float64\]](<#LineSegment[T].Reflect>)
   - [func \(l LineSegment\[T\]\) RelationshipToCircle\(c Circle\[T\], opts ...Option\) Relationship](<#LineSegment[T].RelationshipToCircle>)
@@ -105,11 +106,15 @@ geom2d builds upon the work of others and is grateful for the foundations they h
   - [func \(l LineSegment\[T\]\) RelationshipToPolyTree\(pt \*PolyTree\[T\], opts ...Option\) map\[\*PolyTree\[T\]\]Relationship](<#LineSegment[T].RelationshipToPolyTree>)
   - [func \(l LineSegment\[T\]\) RelationshipToRectangle\(r Rectangle\[T\], opts ...Option\) Relationship](<#LineSegment[T].RelationshipToRectangle>)
   - [func \(l LineSegment\[T\]\) Rotate\(pivot Point\[T\], radians float64, opts ...Option\) LineSegment\[float64\]](<#LineSegment[T].Rotate>)
+  - [func \(l LineSegment\[T\]\) RoundToEpsilon\(epsilon float64\) LineSegment\[float64\]](<#LineSegment[T].RoundToEpsilon>)
   - [func \(l LineSegment\[T\]\) Scale\(ref Point\[T\], factor T\) LineSegment\[T\]](<#LineSegment[T].Scale>)
+  - [func \(l LineSegment\[T\]\) Slope\(\) \(float64, bool\)](<#LineSegment[T].Slope>)
   - [func \(l LineSegment\[T\]\) Start\(\) Point\[T\]](<#LineSegment[T].Start>)
   - [func \(l LineSegment\[T\]\) String\(\) string](<#LineSegment[T].String>)
   - [func \(l LineSegment\[T\]\) SubLineSegment\(other LineSegment\[T\]\) LineSegment\[T\]](<#LineSegment[T].SubLineSegment>)
   - [func \(l LineSegment\[T\]\) Translate\(delta Point\[T\]\) LineSegment\[T\]](<#LineSegment[T].Translate>)
+  - [func \(l LineSegment\[T\]\) XAtY\(y float64\) \(float64, bool\)](<#LineSegment[T].XAtY>)
+  - [func \(l LineSegment\[T\]\) YAtX\(x float64\) \(float64, bool\)](<#LineSegment[T].YAtX>)
 - [type LineSegmentIntersectionResult](<#LineSegmentIntersectionResult>)
 - [type LineSegmentIntersectionType](<#LineSegmentIntersectionType>)
 - [type NewPolyTreeOption](<#NewPolyTreeOption>)
@@ -217,6 +222,8 @@ geom2d builds upon the work of others and is grateful for the foundations they h
 - [type Relationship](<#Relationship>)
   - [func \(r Relationship\) String\(\) string](<#Relationship.String>)
 - [type SignedNumber](<#SignedNumber>)
+- [type SweepLineResult](<#SweepLineResult>)
+  - [func SweepLine\[T SignedNumber\]\(linesegments \[\]LineSegment\[T\], opts ...Option\) SweepLineResult](<#SweepLine>)
 
 
 <a name="EnsureClockwise"></a>
@@ -2737,6 +2744,56 @@ func main() {
 </p>
 </details>
 
+<a name="LineSegment[T].Normalize"></a>
+### func \(LineSegment\[T\]\) Normalize
+
+```go
+func (l LineSegment[T]) Normalize() LineSegment[T]
+```
+
+Normalize returns a "normalized" version of the line segment where the start point is guaranteed to be the leftmost\-lowest point. This ensures that: \- The point with the smallest X\-coordinate is the start point. \- If the X\-coordinates are equal, the point with the smallest Y\-coordinate is the start point.
+
+This normalization is useful for algorithms that require consistent ordering of line segments, such as the Bentley\-Ottmann sweep line algorithm or Boolean operations on polygons.
+
+Returns a new LineSegment with the points swapped if necessary.
+
+<details><summary>Example</summary>
+<p>
+
+
+
+```go
+package main
+
+import (
+	"fmt"
+	"github.com/mikenye/geom2d"
+)
+
+func main() {
+	// Create a line segment where the start point is not leftmost-lowest
+	original := geom2d.NewLineSegment(geom2d.NewPoint(3, 5), geom2d.NewPoint(1, 2))
+
+	// Normalize the segment
+	normalized := original.Normalize()
+
+	// Print the result
+	fmt.Printf("Original Line Segment: %s\n", original.String())
+	fmt.Printf("Normalized Line Segment: %s\n", normalized.String())
+
+}
+```
+
+#### Output
+
+```
+Original Line Segment: LineSegment[(3, 5) -> (1, 2)]
+Normalized Line Segment: LineSegment[(1, 2) -> (3, 5)]
+```
+
+</p>
+</details>
+
 <a name="LineSegment[T].Points"></a>
 ### func \(LineSegment\[T\]\) Points
 
@@ -3331,6 +3388,68 @@ Rotated Line End: Point[(-6, 4)]
 </p>
 </details>
 
+<a name="LineSegment[T].RoundToEpsilon"></a>
+### func \(LineSegment\[T\]\) RoundToEpsilon
+
+```go
+func (l LineSegment[T]) RoundToEpsilon(epsilon float64) LineSegment[float64]
+```
+
+RoundToEpsilon returns a new LineSegment where the coordinates of both the start and end points are rounded to the nearest multiple of the given epsilon.
+
+Parameters:
+
+- epsilon: The value to which the coordinates should be rounded.
+
+Returns:
+
+```
+A new LineSegment with rounded coordinates.
+```
+
+Notes:
+
+- The epsilon value must be greater than 0. If it is 0 or negative, the function will panic.
+
+<details><summary>Example</summary>
+<p>
+
+ExampleLineSegment\_RoundToEpsilon demonstrates the use of the RoundToEpsilon method to round the coordinates of a LineSegment to the nearest multiple of the given epsilon.
+
+```go
+package main
+
+import (
+	"fmt"
+	"github.com/mikenye/geom2d"
+)
+
+func main() {
+	// Create a line segment
+	ls := geom2d.NewLineSegment(geom2d.NewPoint[float64](1.2345, 4.5678), geom2d.NewPoint[float64](7.8912, 3.2109))
+
+	// Round the coordinates to the nearest 0.1
+	rounded := ls.RoundToEpsilon(0.1)
+
+	// Print the rounded line segment
+	fmt.Printf("LineSegment[(%.4f, %.4f) -> (%.4f, %.4f)]",
+		rounded.Start().X(),
+		rounded.Start().Y(),
+		rounded.End().X(),
+		rounded.End().Y(),
+	)
+}
+```
+
+#### Output
+
+```
+LineSegment[(1.2000, 4.6000) -> (7.9000, 3.2000)]
+```
+
+</p>
+</details>
+
 <a name="LineSegment[T].Scale"></a>
 ### func \(LineSegment\[T\]\) Scale
 
@@ -3417,6 +3536,56 @@ Shrunk Line Start: Point[(1, 1.5)]
 Shrunk Line End: Point[(2, 3)]
 Custom Scaled Line Start: Point[(1, 3)]
 Custom Scaled Line End: Point[(5, 9)]
+```
+
+</p>
+</details>
+
+<a name="LineSegment[T].Slope"></a>
+### func \(LineSegment\[T\]\) Slope
+
+```go
+func (l LineSegment[T]) Slope() (float64, bool)
+```
+
+Slope calculates the slope of the line segment.
+
+The slope is calculated as the change in y\-coordinates \(dy\) divided by the change in x\-coordinates \(dx\) of the line segment. This function returns the slope as a float64 and a boolean indicating whether the slope is defined.
+
+Returns:
+
+- \(float64, true\): The calculated slope if the line segment is not vertical.
+- \(0, false\): Indicates the slope is undefined \(the line segment is vertical\).
+
+<details><summary>Example</summary>
+<p>
+
+ExampleLineSegment\_Slope demonstrates the use of the Slope method to calculate the slope of a line segment.
+
+```go
+package main
+
+import (
+	"fmt"
+	"github.com/mikenye/geom2d"
+)
+
+func main() {
+	// Create a line segment
+	ls := geom2d.NewLineSegment(geom2d.NewPoint[float64](1, 1), geom2d.NewPoint[float64](3, 5))
+
+	// Calculate the slope
+	slope, ok := ls.Slope()
+
+	// Print the slope and whether it is valid
+	fmt.Printf("Slope: %.6f, Valid: %t\n", slope, ok)
+}
+```
+
+#### Output
+
+```
+Slope: 2.000000, Valid: true
 ```
 
 </p>
@@ -3629,6 +3798,128 @@ func main() {
 Translated Line Segment:
 Start Point: Point[(3, 4)]
 End Point: Point[(6, 7)]
+```
+
+</p>
+</details>
+
+<a name="LineSegment[T].XAtY"></a>
+### func \(LineSegment\[T\]\) XAtY
+
+```go
+func (l LineSegment[T]) XAtY(y float64) (float64, bool)
+```
+
+XAtY calculates the X\-coordinate of the line segment at the given Y\-coordinate.
+
+The function determines the X\-coordinate of the intersection point between the line segment and the horizontal line at the specified Y. It handles vertical, horizontal, and diagonal line segments.
+
+Parameters:
+
+- y \(float64\): The Y\-coordinate for which the corresponding X\-coordinate is to be calculated.
+
+Returns:
+
+- float64: The X\-coordinate corresponding to the given Y, if it lies within the bounds of the segment.
+- bool: A boolean indicating whether the given Y is within the vertical range of the segment.
+
+Behavior:
+
+- If the line segment is vertical \(constant X\), the function returns the constant X\-coordinate if the Y\-coordinate is within the segment's range, and false otherwise.
+- If the line segment is horizontal \(constant Y\), the function returns false unless the Y\-coordinate matches the segment's Y\-coordinate.
+- For diagonal line segments, the function computes the X\-coordinate using the line equation and returns true if the calculated X lies within the segment's bounds.
+
+<details><summary>Example</summary>
+<p>
+
+
+
+```go
+package main
+
+import (
+	"fmt"
+	"github.com/mikenye/geom2d"
+)
+
+func main() {
+	segment := geom2d.NewLineSegment(geom2d.NewPoint(2, 2), geom2d.NewPoint(8, 5))
+
+	x, ok := segment.XAtY(3) // Y = 3
+	if ok {
+		fmt.Printf("X at Y=3 is %.2f\n", x)
+	} else {
+		fmt.Println("Y=3 is out of bounds for the segment")
+	}
+
+}
+```
+
+#### Output
+
+```
+X at Y=3 is 4.00
+```
+
+</p>
+</details>
+
+<a name="LineSegment[T].YAtX"></a>
+### func \(LineSegment\[T\]\) YAtX
+
+```go
+func (l LineSegment[T]) YAtX(x float64) (float64, bool)
+```
+
+YAtX calculates the Y\-coordinate of the line segment at the given X\-coordinate.
+
+The function determines the Y\-coordinate of the intersection point between the line segment and the vertical line at the specified X. It handles vertical, horizontal, and diagonal line segments.
+
+Parameters:
+
+- x \(float64\): The X\-coordinate for which the corresponding Y\-coordinate is to be calculated.
+
+Returns:
+
+- float64: The Y\-coordinate corresponding to the given X, if it lies within the bounds of the segment.
+- bool: A boolean indicating whether the given X is within the horizontal range of the segment.
+
+Behavior:
+
+- If the line segment is vertical \(constant X\), the function returns the Y\-coordinate of the line segment if the X\-coordinate matches the segment's X\-coordinate, and false otherwise.
+- If the line segment is horizontal \(constant Y\), the function returns the constant Y\-coordinate if the X\-coordinate is within the segment's range, and false otherwise.
+- For diagonal line segments, the function computes the Y\-coordinate using the line equation and returns true if the calculated Y lies within the segment's bounds.
+
+<details><summary>Example</summary>
+<p>
+
+
+
+```go
+package main
+
+import (
+	"fmt"
+	"github.com/mikenye/geom2d"
+)
+
+func main() {
+	segment := geom2d.NewLineSegment(geom2d.NewPoint(2, 2), geom2d.NewPoint(8, 5))
+
+	y, ok := segment.YAtX(4) // X = 4
+	if ok {
+		fmt.Printf("Y at X=4 is %.2f\n", y)
+	} else {
+		fmt.Println("X=4 is out of bounds for the segment")
+	}
+
+}
+```
+
+#### Output
+
+```
+Y at X=4 is 3.00
 ```
 
 </p>
@@ -4121,7 +4412,7 @@ Parameters: \- point \(Point\[float64\]\): The input Point\[float64\] whose coor
 
 Returns: \- A new Point\[float64\] where each coordinate is rounded to the nearest multiple of epsilon.
 
-Notes: \- The epsilon value must be greater than zero.
+Notes: \- The epsilon value must be greater than zero or the function will panic.
 
 <details><summary>Example</summary>
 <p>
@@ -9917,5 +10208,102 @@ type SignedNumber interface {
     // contains filtered or unexported methods
 }
 ```
+
+<a name="SweepLineResult"></a>
+## type SweepLineResult
+
+SweepLineResult represents the outcome of processing a set of line segments using the sweep line algorithm.
+
+This structure captures the resulting line segments and any intersection points identified during the processing. It is typically returned as the final result of the sweep line algorithm.
+
+```go
+type SweepLineResult struct {
+
+    // The line segments that were processed.
+    // These may include the original segments as well as new segments created from splitting
+    // at intersection points.
+    LineSegments []LineSegment[float64]
+
+    // IntersectionPoints holds the points where intersections occurred between the line segments.
+    IntersectionPoints []Point[float64]
+}
+```
+
+<a name="SweepLine"></a>
+### func SweepLine
+
+```go
+func SweepLine[T SignedNumber](linesegments []LineSegment[T], opts ...Option) SweepLineResult
+```
+
+SweepLine performs the Bentley\-Ottmann algorithm to find intersections between a set of line segments.
+
+This function detects all intersection points between the provided line segments efficiently using a sweep line approach. The algorithm operates by sorting and processing events \(start points, end points, and intersections\) and maintaining a dynamic status of active line segments intersecting the current sweep line.
+
+Parameters:
+
+- linesegments: A slice of [LineSegment](<#LineSegment>)\[T\], where T is a [SignedNumber](<#SignedNumber>) type.
+- opts: Optional configuration parameters.
+
+Returns:
+
+A SweepLineResult containing:
+
+- The intersection points detected between line segments.
+- A copy of the line segments \(as float64\).
+
+Algorithm Steps:
+
+1. Convert all input line segments to [LineSegment](<#LineSegment>)\[float64\].
+2. Initialize a priority queue \(event queue\) with start and end events for all line segments.
+3. Process each event in the event queue in ascending order of x\-coordinate \(with ties resolved by y\-coordinate\).
+4. Maintain a status structure \(\`sweepLineStatus\`\) to store active line segments intersecting the current sweep line.
+5. For each event: Start: Insert the segment into the sweep line status and check for intersections with neighbors. End: Remove the segment from the sweep line status and check for new intersections between its former neighbors. Intersection: Record the intersection and swap the two intersecting segments in the sweep line status.
+
+<details><summary>Example</summary>
+<p>
+
+
+
+```go
+package main
+
+import (
+	"fmt"
+	"github.com/mikenye/geom2d"
+)
+
+func main() {
+	// Define a set of line segments.
+	lineSegments := []geom2d.LineSegment[int]{
+		geom2d.NewLineSegment(geom2d.NewPoint(0, 0), geom2d.NewPoint(10, 4)),
+		geom2d.NewLineSegment(geom2d.NewPoint(0, 2), geom2d.NewPoint(10, 0)),
+		geom2d.NewLineSegment(geom2d.NewPoint(0, 4), geom2d.NewPoint(10, 2)),
+		geom2d.NewLineSegment(geom2d.NewPoint(1, -1), geom2d.NewPoint(10, 1)),
+	}
+
+	// Call SweepLine to find intersections.
+	result := geom2d.SweepLine(lineSegments)
+
+	// Print the intersection points.
+	fmt.Println("Intersection Points:")
+	for _, point := range result.IntersectionPoints {
+		fmt.Printf("(%.4f, %.4f)\n", point.X(), point.Y())
+	}
+
+}
+```
+
+#### Output
+
+```
+Intersection Points:
+(3.3333, 1.3333)
+(6.6667, 2.6667)
+(7.6316, 0.4737)
+```
+
+</p>
+</details>
 
 Generated by [gomarkdoc](<https://github.com/princjef/gomarkdoc>)
